@@ -16,6 +16,27 @@ As of 15 December, neither NHN Cloud nor NVIDIA has said which driver vulnerabil
 
 <!--truncate-->
 
+## Timeline
+
+All times are KST as reported by the companies involved.
+
+| Date and time | Event |
+| --- | --- |
+| 29 Nov, about 05:25 | First intrusion attempt against NHN Cloud's Gwangju region |
+| 4 Dec, 18:54 | Unauthorized access to Kia Shop servers begins, through the cloud provider's server operation equipment (NHN Commerce notice) |
+| 4 Dec, 19:16 to 19:17 | Kia Shop customer data extracted from its database |
+| 4 Dec 23:29 to 5 Dec 07:31 | Extracted Kia Shop data transferred out |
+| 4 to 5 Dec | DDoS disrupts console and API access in NHN Cloud's Pyeongchon (KR2) region; any link to the breach is unknown |
+| 5 Dec | NHN Cloud confirms the breach |
+| 5 Dec, 14:00 to 18:00 | PAYCO member data taken |
+| 6 Dec | NHN Cloud publishes its notice: no personal data leak confirmed at that point |
+| 6 Dec, 22:09 | NHN Commerce is notified of the breach by its cloud provider |
+| 7 Dec | NVIDIA publishes bulletin 5950; KISA issues an NVIDIA driver advisory |
+| 8 Dec | PAYCO discloses the leak; NHN Cloud replaces certificates on every NHN Kubernetes Service cluster |
+| 9 Dec, 09:15 | NHN Commerce confirms Kia Shop personal data was leaked |
+| 10 Dec | T Deal leak reported |
+| 11 Dec | Kia Shop customers notified |
+
 ## What NHN Cloud has confirmed
 
 NHN Cloud's notice, posted on the evening of 6 December, made four core statements:
@@ -44,12 +65,26 @@ NHN Cloud has not described that path. It has also not explained what the compro
 
 PAYCO's own timeline fills in part of the picture. According to its notice, data left its servers on 5 December between 14:00 and 18:00 KST. It disclosed the leak on 8 December.
 
+## The data was gone before the notice went out
+
+The customer notices show that data left NHN Cloud's environment before the provider confirmed the breach, and well before its first public statement.
+
+NHN Commerce, the NHN company that runs Kia's online store, told customers that outsiders reached the Kia Shop servers between 18:54 on 4 December and 19:36 on 5 December, through the cloud provider's server operation equipment. Personal data was pulled from the Kia Shop database at 19:16 to 19:17 on 4 December and moved out between 23:29 that night and 07:31 the next morning. NHN Commerce says its cloud provider notified it at 22:09 on 6 December, and it confirmed the leak on 9 December after analysing the data that had been taken.
+
+Put next to NHN Cloud's own dates, that means:
+
+- Kia Shop data had already left by the morning of 5 December, the day NHN Cloud says it confirmed the breach.
+- PAYCO data was taken on the afternoon of 5 December.
+- NHN Cloud's notice on 6 December said no personal data leak had been confirmed. By then, data from at least two customers had already been taken.
+
+The notice was accurate about what NHN Cloud had confirmed at the time. The gap is in what a cloud provider can confirm at all, which is covered below.
+
 ## Who has reported data loss so far
 
 | Organization | Relationship to NHN Cloud | Reported impact |
 | --- | --- | --- |
 | NHN PAYCO | Customer, same group | About 5.7 million individual members and 360,000 merchant members |
-| Kia Shop | Runs on NHN Commerce | About 900,000 customers, including vehicle identification numbers |
+| Kia Shop | Run by NHN Commerce, an NHN Cloud customer | About 900,000 customers: member IDs, names, CI and vehicle data including VINs, plate and contract numbers |
 | T Deal (SK Telecom) | Operated by InCross, an NHN Cloud customer | Customer ID codes and points history; count still being determined |
 | Soongsil University | Moved campus systems to NHN Cloud in 2021 | 31,718 records of students and staff |
 
@@ -58,6 +93,14 @@ For PAYCO individual members, the exposed fields include names, addresses, mobil
 PAYCO says login IDs and passwords, payment PINs, card data and encryption keys were not leaked. The 5.7 million individual members are about 2.7 times PAYCO's monthly active user base of roughly 2.13 million, so the leak reached far beyond current users.
 
 Korea's Financial Supervisory Service began an on-site inspection of PAYCO on 8 December, scheduled to run until 14 December. The Personal Information Protection Commission is reviewing whether PAYCO met its security obligations, and the Seoul Metropolitan Police cyber unit has opened an investigation.
+
+## A separate breach in Japan
+
+NHN's Japanese cloud subsidiary, NHN Techorus, has also been breached. According to its account, the first intrusion was at about 18:05 on 6 December, and it later found unauthorized access through a second path, different from the first.
+
+Cygames, a Techorus customer, suspended five games from 7 December, including Umamusume Pretty Derby and Granblue Fantasy. It said some game usage data leaked, but not names, addresses, phone numbers or email addresses, and that it will move the five games to AWS. Techorus also suspended its email sending system and some managed hosting monitoring services. Korean media also reported that, among the damage in Japan, the Hokkaido Nippon-Ham Fighters baseball club stopped ticket sales to new members for about 42 hours after its membership verification emails were disrupted. Those reports do not say whether this was caused by the Techorus breach.
+
+NHN Cloud says the Japan incident took place in a data center that Techorus runs itself and is unrelated to the Gwangju breach. As of 15 December, no source has confirmed a technical link between the two, or that the same attacker was responsible.
 
 ## Which NVIDIA vulnerability was it?
 
@@ -96,11 +139,11 @@ The bulletin makes no statement about exploitation, and no public source ties CV
 
 The bulletin notes that its table may not be complete and that earlier branches may also be affected. If you run NVIDIA GPUs on Linux, the practical step does not depend on attribution: move to the fixed version for your branch, and apply the September fixes if you have not.
 
-## Why a GPU driver bug reaches the hypervisor
+## How a GPU driver bug can reach the host
 
 A GPU driver runs in the kernel. In a container setup, every container on a host talks to the same kernel and the same NVIDIA driver through device files such as `/dev/nvidia0` and `/dev/nvidiactl`. A container is a process boundary, not a kernel boundary. A driver bug that gives kernel privileges inside one container gives them on the host. The host is also where credentials, agents and connections to management systems tend to live.
 
-Chris Hosking, director of vulnerability research and product at Stealthium, made this point to Digital Daily on 15 December. Stealthium has published GPU driver research of its own, including NvRoot (CVE-2026-47591) and ForgePtr (CVE-2026-47501), and says it has not confirmed that either was used against NHN Cloud. In Hosking's account:
+Chris Hosking, director of vulnerability research and product at Stealthium, an AI runtime security vendor, made this point to Digital Daily on 15 December. Stealthium has published GPU driver research of its own, including NvRoot (CVE-2026-47591) and ForgePtr (CVE-2026-47501), and says it has not confirmed that either was used against NHN Cloud. In Hosking's account:
 
 - Tenants that share one kernel on a server are all exposed when that kernel is compromised. Splitting a GPU into slices does not help if the driver is shared.
 - Compromising one server does not by itself reach other servers. Moving further needs a bridge, such as credentials on the breached host that work elsewhere, or access to a system that manages many hosts. He said NHN Cloud's decision to suspend a management tool API and delete leaked privileges fits that pattern.
@@ -110,6 +153,12 @@ Chris Hosking, director of vulnerability research and product at Stealthium, mad
 In our reading, NHN Cloud's own account has the same shape: the initial foothold was a container, the damage that followed was at the hypervisor and management layer, and the company's response included suspending a management tool and deleting leaked privileges. NHN Cloud has not published the full chain, but the two steps Hosking describes (a driver bug for host access, then a bridge for reach) are both things a GPU operator can plan for.
 
 We have covered the isolation limits of shared GPUs before, in [fractional GPU security](/fractional-gpu-security/) and [Google Cloud's fractional G4 vGPU](/google-cloud-fractional-g4-vgpu-security/), and memory residue in [CUDA never clears GPU memory](/nvidia-cuda-never-clears-gpu-memory/). NHN Cloud is a real-world case where a driver-level weakness turned into a cross-region, multi-customer breach.
+
+## Your provider cannot tell you what was taken
+
+NHN Cloud has said that, as the cloud operator, it runs the infrastructure but cannot view the information inside customers' servers. It is asking potentially affected customers to check for themselves whether their data was leaked. NHN Cloud has said that, as a result, sizing the damage is taking time: each customer has to find its own losses, and the list of affected customers has kept growing since the notice.
+
+Under the shared responsibility model most clouds use, the hypervisor is the provider's to protect, and the split cuts both ways. The provider cannot see into your servers, and you cannot see into the provider's hypervisors and management systems. When the provider's layer is breached, you depend on it to tell you which hosts and credentials were touched before you can even start looking.
 
 ## What is still unknown
 
@@ -140,6 +189,7 @@ If you rent GPUs, ask your provider:
 - Which NVIDIA driver version is on my host, who patches it, and how fast after a bulletin?
 - How will you tell me if a host I run on, or a management system that controls it, is compromised?
 - Do your breach notices cover only my data, or also shared infrastructure I depend on?
+- If your infrastructure is breached, which logs and timestamps will you give me so I can check my own data?
 
 ## FAQ
 
@@ -162,7 +212,13 @@ An incorrect authorization flaw in the kernel-mode NVIDIA GPU Display Driver for
 580.196.11 for R580, 595.112.13 for R595, 620.70.10 for data center R620 and 620.73.04 for RTX PRO, RTX and Quadro on R620. vGPU guest drivers are fixed in 580.196.11, 595.112.13 and 620.70.10.
 
 **Can a GPU driver bug break out of a container?**
-Yes, in principle. Containers share the host kernel, and the NVIDIA driver is part of that kernel. A driver flaw that grants kernel privileges inside a container grants them on the host. Giving each tenant its own VM with its own driver confines that kind of exploit to the VM.
+Yes, in principle. Containers share the host kernel, and the NVIDIA driver is part of that kernel. A driver flaw that grants kernel privileges inside a container grants them on the host. Giving each tenant its own VM with its own driver can confine that kind of exploit to the VM, unless the provider's own services also use the host's GPU driver.
+
+**When was Kia Shop's data taken?**
+According to NHN Commerce, Kia Shop data was extracted from its database at 19:16 to 19:17 KST on 4 December 2026 and transferred out between 23:29 that night and 07:31 on 5 December. NHN Commerce was notified by its cloud provider at 22:09 on 6 December.
+
+**Is the NHN Techorus breach in Japan related?**
+NHN Cloud says the Japan incident happened in a data center run by NHN Techorus itself and is unrelated to the Gwangju breach. A technical link or a common attacker has not been confirmed.
 
 **What IP addresses did NHN Cloud publish?**
 84.32.70[.]155 and 66.165.226[.]43. NHN Cloud asked customers who see communication with either address to report it.
@@ -172,4 +228,4 @@ Local government officials in Gwangju said the public-service zone runs on a sep
 
 ---
 
-*Sources: [NVIDIA Security Bulletin 5950](https://github.com/NVIDIA/product-security/blob/main/2026/5950/5950.md), [Electronic Times](https://www.etnews.com/20261207000050), [Hankooki](https://www.hankooki.com/news/articleView.html?idxno=350285), [Edaily via Nate](https://m.news.nate.com/view/20261207n03234), [BusinessKorea](https://www.businesskorea.co.kr/news/articleView.html?idxno=283263), [DailySecu](https://www.dailysecu.com/news/articleView.html?idxno=210077), [Boannews](https://www.boannews.com/news/articleView.html?idxno=147991), [Digital Daily](https://ddaily.co.kr/page/view/2026121412113942811), [Segye Ilbo](https://www.segye.com/newsView/20261209501966), [Wolyo Shinmun](https://www.wolyo.co.kr/news/articleView.html?idxno=321669), [Stealthium](https://stealthium.io/blog/nhn-cloud-breach-gpu-driver-vulns)*
+*Sources: [NVIDIA Security Bulletin 5950](https://github.com/NVIDIA/product-security/blob/main/2026/5950/5950.md), [Electronic Times](https://www.etnews.com/20261207000050), [Hankooki](https://www.hankooki.com/news/articleView.html?idxno=350285), [Edaily via Nate](https://m.news.nate.com/view/20261207n03234), [BusinessKorea](https://www.businesskorea.co.kr/news/articleView.html?idxno=283263), [DailySecu](https://www.dailysecu.com/news/articleView.html?idxno=210077), [Boannews](https://www.boannews.com/news/articleView.html?idxno=147991), [Digital Daily](https://ddaily.co.kr/page/view/2026121412113942811), [Segye Ilbo](https://www.segye.com/newsView/20261209501966), [Wolyo Shinmun](https://www.wolyo.co.kr/news/articleView.html?idxno=321669), [Stealthium](https://stealthium.io/blog/nhn-cloud-breach-gpu-driver-vulns), [Newsis via Newstong](https://www.newstong.co.kr/view3.aspx?seq=14877376), [Money Today](https://www.mt.co.kr/industry/2026/12/11/2026121117270828822), [DailySecu on NHN Techorus](https://www.dailysecu.com/news/articleView.html?idxno=210164), [MTN](https://news.mtn.co.kr/article/2026121019181454917), [The Public](https://www.thepublic.kr/news/articleView.html?idxno=331393), [News1 via Nate](https://m.news.nate.com/view/20261215n02997), [Digital Daily weekly cloud report](https://ddaily.co.kr/page/view/2026121409573520320)*
