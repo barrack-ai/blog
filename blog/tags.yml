@@ -531,3 +531,13 @@ cohere:
 vulnerability-research:
   label: Vulnerability Research
   permalink: /vulnerability-research
+
+export-controls:
+  label: Export Controls
+  permalink: /export-controls
+  description: US export control rules affecting GPUs, AI chips and data centers
+
+compliance:
+  label: Compliance
+  permalink: /compliance
+  description: Regulatory and contractual compliance for GPU clouds and AI infrastructure
