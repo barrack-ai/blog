@@ -541,3 +541,7 @@ compliance:
   label: Compliance
   permalink: /compliance
   description: Regulatory and contractual compliance for GPU clouds and AI infrastructure
+pypi:
+  label: PyPI
+  permalink: /pypi
+  description: Python Package Index security, packaging and supply chain incidents.
