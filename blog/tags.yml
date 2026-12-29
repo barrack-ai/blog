@@ -545,3 +545,7 @@ pypi:
   label: PyPI
   permalink: /pypi
   description: Python Package Index security, packaging and supply chain incidents.
+mcp:
+  label: MCP
+  permalink: /mcp
+  description: Model Context Protocol servers, clients and their security.
