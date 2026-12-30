@@ -549,3 +549,7 @@ mcp:
   label: MCP
   permalink: /mcp
   description: Model Context Protocol servers, clients and their security.
+kubernetes:
+  label: Kubernetes
+  permalink: /kubernetes
+  description: Kubernetes deployments, operators and container images for AI workloads.
