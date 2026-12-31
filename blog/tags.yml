@@ -553,3 +553,7 @@ kubernetes:
   label: Kubernetes
   permalink: /kubernetes
   description: Kubernetes deployments, operators and container images for AI workloads.
+npm:
+  label: npm
+  permalink: /npm
+  description: npm registry packages, Node.js supply chain incidents and JavaScript dependency security.
