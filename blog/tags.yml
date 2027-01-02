@@ -557,3 +557,7 @@ npm:
   label: npm
   permalink: /npm
   description: npm registry packages, Node.js supply chain incidents and JavaScript dependency security.
+litellm:
+  label: LiteLLM
+  permalink: /litellm
+  description: LiteLLM proxy and SDK, the open source LLM gateway, its releases, configuration and security.
